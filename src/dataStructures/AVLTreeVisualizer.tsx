@@ -1,6 +1,6 @@
 import { useState, type JSX } from "react";
 import { Link } from "react-router-dom";
-import { AVLTree, AVLNode } from "../structures/AVLTree";
+import { AVLTree, AVLNode, type AVLStep } from "../structures/AVLTree";
 import styles from "./AVLTreeVisualizer.module.css";
 
 interface Person {
@@ -17,11 +17,15 @@ export default function AVLTreeVisualizer(): JSX.Element {
   const [log, setLog] = useState<string[]>([]);
   const [path, setPath] = useState<AVLNode<Person>[]>([]);
   const [step, setStep] = useState(0);
+  const [operationSteps, setOperationSteps] = useState<AVLStep<Person>[]>([]);
 
   const insertValue = () => {
     const name = input.trim();
     if (!name) return;
     tree.insert({ name });
+    setOperationSteps(tree.getSteps());
+    setStep(0);
+    setPath([]);
     setInput("");
     setLog((prev) => [...prev, `➕ Inserted "${name}"`]);
     setHighlight(new Set());
@@ -31,6 +35,7 @@ export default function AVLTreeVisualizer(): JSX.Element {
     const val = search.trim();
     if (!val) return;
     const p = tree.searchPath({ name: val });
+    setOperationSteps([]);
     const names = p.map((n) => n.value.name);
     const found = names[names.length - 1] === val;
     setPath(p);
@@ -61,7 +66,7 @@ export default function AVLTreeVisualizer(): JSX.Element {
           isHighlighted ? styles.highlighted : ""
         }`}
       >
-        <div className={styles.node}>{node.value.name}</div>
+        <div className={styles.node}>{node.value.name}<small>bf {(node.left?.height ?? 0) - (node.right?.height ?? 0)}</small></div>
         <div className={styles.children}>
           {renderTree(node.left)}
           {renderTree(node.right)}
@@ -81,6 +86,7 @@ export default function AVLTreeVisualizer(): JSX.Element {
       "📊 Demo loaded: Emma, Lucas, Olivia, Noah, Ava, Liam, Sophia",
     ]);
     setHighlight(new Set());
+    setOperationSteps([]);
   };
 
   return (
@@ -123,7 +129,15 @@ export default function AVLTreeVisualizer(): JSX.Element {
         </button>
       </div>
 
-      <div className={styles.treeArea}>{renderTree(tree.root)}</div>
+      <div className={styles.treeArea}>{renderTree(operationSteps[step]?.tree ?? tree.root)}</div>
+
+      {operationSteps.length > 0 && (
+        <div className={styles.traversal}>
+          <button className={styles.button} onClick={() => setStep((current) => Math.max(0, current - 1))} disabled={step === 0}>← Previous</button>
+          <button className={styles.button} onClick={() => setStep((current) => Math.min(operationSteps.length - 1, current + 1))} disabled={step >= operationSteps.length - 1}>Next step →</button>
+          <p>Insertion step {step + 1}/{operationSteps.length}: {operationSteps[step]?.description}</p>
+        </div>
+      )}
 
       {step < path.length - 1 && path.length > 0 && (
         <div className={styles.traversal}>

@@ -94,7 +94,7 @@ const SORT_INFO: Record<
     name: "Counting Sort",
     complexity: "O(n + k)",
     space: "O(n + k)",
-    stable: "Yes",
+    stable: "Number-only demo",
     usage:
       "Best for small-integer keys. Used in radix/bucket sorts. Not comparison-based.",
     arrayType: "integers (small range)",
@@ -303,7 +303,7 @@ function merge(left: number[], right: number[]): number[] {
 }`,
   quick: `export function quickSort(arr: number[], l = 0, r = arr.length - 1): number[] {
   if (l >= r) return arr;
-  const a = arr.slice();
+  const a = arr;
   let pivot = a[r], i = l;
   for (let j = l; j < r; j++) {
     if (a[j] < pivot) {
@@ -399,6 +399,18 @@ const GROUP_COLORS = [
   styles.group7,
   styles.group8,
 ];
+
+function heapLevels(values: number[], size: number): number[][] {
+  const levels: number[][] = [];
+  let start = 0;
+  let width = 1;
+  while (start < size) {
+    levels.push(values.slice(start, Math.min(size, start + width)));
+    start += width;
+    width *= 2;
+  }
+  return levels;
+}
 
 export default function SortingVisualizer() {
   const [algorithm, setAlgorithm] = useState<AlgorithmKey>("bubble");
@@ -655,7 +667,7 @@ export default function SortingVisualizer() {
           <div className={styles.bucketsPanel}>
             {currStep.buckets.map((bucket, bidx) => (
               <div key={bidx} className={styles.bucket}>
-                <div className={styles.bucketLabel}>Bucket {bidx}</div>
+              <div className={styles.bucketLabel}>{currStep.bucketLabels?.[bidx] ?? `Bucket ${bidx}`}</div>
                 <div className={styles.bucketValues}>
                   {bucket.map((v, vi) => (
                     <div
@@ -675,7 +687,20 @@ export default function SortingVisualizer() {
             ))}
           </div>
         ) : (
-          <div className={styles.barPanel}>
+          algorithm === "heap" && currStep.heapSize !== undefined ? (
+            <div className={styles.heapTree} aria-label="Active binary heap">
+              {heapLevels(currStep.array, currStep.heapSize).map((level, levelIndex) => (
+                <div className={styles.heapLevel} key={levelIndex}>
+                  {level.map((value, valueIndex) => {
+                    const index = 2 ** levelIndex - 1 + valueIndex;
+                    const highlighted = currStep.comparing.includes(index) || currStep.swapping?.includes(index);
+                    return <div key={index} className={`${styles.heapNode} ${highlighted ? styles.heapNodeActive : ""}`}><span>{value}</span><small>i{index}</small></div>;
+                  })}
+                </div>
+              ))}
+              {currStep.heapSize < currStep.array.length && <p className={styles.sortedTail}>Sorted tail: {currStep.array.slice(currStep.heapSize).join(", ")}</p>}
+            </div>
+          ) : <div className={styles.barPanel}>
             {currStep.array.map((v: number, i: number) => {
               let barClass = styles.bar;
               if (currStep.comparing && currStep.comparing.includes(i))
@@ -684,6 +709,11 @@ export default function SortingVisualizer() {
                 barClass += ` ${styles.swapping}`;
               if (currStep.sorted && currStep.sorted.includes(i))
                 barClass += ` ${styles.sorted}`;
+              if (currStep.pivot === i) barClass += ` ${styles.pivot}`;
+              if (currStep.heapSize !== undefined && i < currStep.heapSize)
+                barClass += ` ${styles.heapMember}`;
+              if (currStep.partition && i >= currStep.partition[0] && i <= currStep.partition[1])
+                barClass += ` ${styles.inPartition}`;
               // Group highlighting (for merge/divide/etc)
               if (currStep.groups) {
                 currStep.groups.forEach((group, groupIdx) => {
@@ -700,6 +730,7 @@ export default function SortingVisualizer() {
                   className={barClass}
                   style={{
                     height: `${typeof v === "number" ? v * 4 : 40}px`,
+                    ...(currStep.gap ? { outlineColor: `hsl(${(i % currStep.gap) * 95 + 190} 55% 65%)` } : {}),
                   }}
                   title={`a[${i}] = ${v}`}
                 >

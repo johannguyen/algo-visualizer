@@ -31,7 +31,7 @@ export class HashTable {
     return this.table.map((bucket) => bucket.map((entry) => ({ ...entry })));
   }
 
-  insert(key: string): HashTableStep[] {
+  insert(key: string, value?: string): HashTableStep[] {
     const steps: HashTableStep[] = [];
     const idx = this.config.hashFunc(key, this.config.size);
 
@@ -56,14 +56,14 @@ export class HashTable {
     }
 
     // Step 2: Insert and show after state
-    this.table[idx].push({ key });
+    this.table[idx].push({ key, value });
     steps.push({
       table: this.cloneTable(),
       bucketIndex: idx,
       message: `Inserted "${key}" into bucket ${idx}. Bucket after: [${this.table[
         idx
       ]
-        .map((e) => e.key)
+        .map((e) => e.value === undefined ? e.key : `${e.key}: ${e.value}`)
         .join(", ")}]`,
       highlightKey: key,
     });

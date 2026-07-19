@@ -1,40 +1,55 @@
 // src/structures/Deque.ts
 export class Deque<T> {
-  private items: T[] = [];
+  private items = new Map<number, T>();
+  private first = 0;
+  private last = -1;
 
   addFront(value: T): void {
-    this.items.unshift(value);
+    this.items.set(--this.first, value);
   }
 
   addBack(value: T): void {
-    this.items.push(value);
+    this.items.set(++this.last, value);
   }
 
   removeFront(): T | undefined {
-    return this.items.shift();
+    if (this.isEmpty()) return undefined;
+    const value = this.items.get(this.first);
+    this.items.delete(this.first++);
+    return value;
   }
 
   removeBack(): T | undefined {
-    return this.items.pop();
+    if (this.isEmpty()) return undefined;
+    const value = this.items.get(this.last);
+    this.items.delete(this.last--);
+    return value;
   }
 
   peekFront(): T | undefined {
-    return this.items[0];
+    return this.items.get(this.first);
   }
 
   peekBack(): T | undefined {
-    return this.items[this.items.length - 1];
+    return this.items.get(this.last);
   }
 
   isEmpty(): boolean {
-    return this.items.length === 0;
+    return this.items.size === 0;
   }
 
   clear(): void {
-    this.items = [];
+    this.items.clear();
+    this.first = 0;
+    this.last = -1;
   }
 
   toArray(): T[] {
-    return [...this.items];
+    const values: T[] = [];
+    for (let index = this.first; index <= this.last; index++) {
+      const value = this.items.get(index);
+      if (value !== undefined) values.push(value);
+    }
+    return values;
   }
 }

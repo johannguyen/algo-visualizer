@@ -11,20 +11,33 @@ export class AVLNode<T> {
   }
 }
 
+export interface AVLStep<T> {
+  description: string;
+  tree: AVLNode<T> | null;
+}
+
 export class AVLTree<T> {
   public root: AVLNode<T> | null = null;
   private comparator: (a: T, b: T) => number;
+  private steps: AVLStep<T>[] = [];
 
   constructor(comparator: (a: T, b: T) => number) {
     this.comparator = comparator;
   }
 
   public insert(value: T): void {
+    this.steps = [];
     this.root = this.insertRecursive(this.root, value);
+    this.recordStep("Balanced tree after insertion.");
   }
 
   public clear(): void {
     this.root = null;
+    this.steps = [];
+  }
+
+  public getSteps(): AVLStep<T>[] {
+    return this.steps;
   }
 
   public searchPath(target: T): AVLNode<T>[] {
@@ -43,16 +56,21 @@ export class AVLTree<T> {
 
   private insertRecursive(node: AVLNode<T> | null, value: T): AVLNode<T> {
     if (node === null) {
-      return new AVLNode(value);
+      const newNode = new AVLNode(value);
+      this.recordStep(`Insert ${String(value)} as a leaf.`);
+      return newNode;
     }
 
     const comparison = this.comparator(value, node.value);
 
     if (comparison < 0) {
+      this.recordStep(`Compare ${String(value)} with ${String(node.value)}: go left.`);
       node.left = this.insertRecursive(node.left, value);
     } else if (comparison > 0) {
+      this.recordStep(`Compare ${String(value)} with ${String(node.value)}: go right.`);
       node.right = this.insertRecursive(node.right, value);
     } else {
+      this.recordStep(`Duplicate ${String(value)} ignored; AVL trees keep unique values.`);
       return node; // Duplicate
     }
 
@@ -61,19 +79,23 @@ export class AVLTree<T> {
     const balance = this.getBalanceFactor(node);
 
     if (balance > 1 && this.comparator(value, node.left!.value) < 0) {
+      this.recordStep(`Left-left imbalance at ${String(node.value)} (balance ${balance}). Rotate right.`);
       return this.rotateRight(node);
     }
 
     if (balance < -1 && this.comparator(value, node.right!.value) > 0) {
+      this.recordStep(`Right-right imbalance at ${String(node.value)} (balance ${balance}). Rotate left.`);
       return this.rotateLeft(node);
     }
 
     if (balance > 1 && this.comparator(value, node.left!.value) > 0) {
+      this.recordStep(`Left-right imbalance at ${String(node.value)} (balance ${balance}). Rotate left, then right.`);
       node.left = this.rotateLeft(node.left!);
       return this.rotateRight(node);
     }
 
     if (balance < -1 && this.comparator(value, node.right!.value) < 0) {
+      this.recordStep(`Right-left imbalance at ${String(node.value)} (balance ${balance}). Rotate right, then left.`);
       node.right = this.rotateRight(node.right!);
       return this.rotateLeft(node);
     }
@@ -99,6 +121,7 @@ export class AVLTree<T> {
     z.height = Math.max(this.getHeight(z.left), this.getHeight(z.right)) + 1;
     y.height = Math.max(this.getHeight(y.left), this.getHeight(y.right)) + 1;
 
+    this.recordStep(`Left rotation complete: ${String(y.value)} is now above ${String(z.value)}.`);
     return y;
   }
 
@@ -112,6 +135,19 @@ export class AVLTree<T> {
     z.height = Math.max(this.getHeight(z.left), this.getHeight(z.right)) + 1;
     y.height = Math.max(this.getHeight(y.left), this.getHeight(y.right)) + 1;
 
+    this.recordStep(`Right rotation complete: ${String(y.value)} is now above ${String(z.value)}.`);
     return y;
+  }
+
+  private recordStep(description: string): void {
+    const clone = (node: AVLNode<T> | null): AVLNode<T> | null => {
+      if (!node) return null;
+      const copy = new AVLNode(node.value);
+      copy.height = node.height;
+      copy.left = clone(node.left);
+      copy.right = clone(node.right);
+      return copy;
+    };
+    this.steps.push({ description, tree: clone(this.root) });
   }
 }

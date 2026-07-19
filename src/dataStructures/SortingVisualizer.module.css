@@ -201,6 +201,11 @@
   border-color: #e2828d !important;
   box-shadow: 0 0 10px #faafbf99;
 }
+
+.pivot { background: #c4a0f7 !important; border-color: #7c4fc4 !important; box-shadow: 0 0 0 3px #e5d6ff; }
+.inPartition { outline: 2px dashed #b8a8d9; outline-offset: 2px; }
+.heapMember { border-bottom: 4px solid #59a58e; }
+.heapTree { width: min(100%, 740px); min-height: 235px; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 12px; }.heapLevel { display: flex; justify-content: space-around; gap: 16px; }.heapNode { width: 47px; height: 47px; display: grid; place-content: center; border: 2px solid #83b9a8; border-radius: 50%; color: #315f55; background: #e2f4ee; font-weight: 800; position: relative; }.heapNode small { position: absolute; top: 49px; width: 100%; left: 0; color: #8d9a98; font: 9px "DM Mono", monospace; }.heapNodeActive { color: #9d433c; border-color: #f08073; background: #ffe3dc; transform: scale(1.1); }.sortedTail { margin: 18px 0 0; color: #6c7d78; text-align: center; font: 11px "DM Mono", monospace; }
 .sorted {
   background: #c8f0ce !important;
   border-color: #5ec67d !important;

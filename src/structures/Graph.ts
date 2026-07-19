@@ -348,6 +348,15 @@ export class Graph {
     endNodeId: string
   ): [GraphStep[], string[]] {
     const steps: GraphStep[] = [];
+    if (this.edges.some((edge) => (edge.weight ?? 1) < 0)) {
+      return [[{
+        nodesToRender: this.nodes,
+        edgesToRender: this.edges,
+        description: "Dijkstra's algorithm requires non-negative edge weights.",
+        nodeStates: {},
+        edgeStates: {},
+      }], ["❌ Dijkstra's algorithm cannot run with negative edge weights."]];
+    }
     const log: string[] = [
       `🚀 Starting Dijkstra's Algorithm from '${startNodeId}'...`,
     ];

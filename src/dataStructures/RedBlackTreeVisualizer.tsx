@@ -67,9 +67,9 @@ export default function RedBlackTreeVisualizer(): JSX.Element {
   };
 
   const loadDemo = () => {
-    tree.getSteps().length = 0;
+    tree.clear();
     [10, 20, 30, 15, 25, 5].forEach((id) =>
-      tree.insert({ id, label: `${id}` })
+      tree.insert({ id, label: `${id}` }, true)
     );
     const demoSteps = tree.getSteps();
     setSteps(demoSteps);

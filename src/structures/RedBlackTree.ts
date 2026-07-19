@@ -34,7 +34,21 @@ export class RedBlackTree<T> {
     return this.steps;
   }
 
-  public insert(data: T): void {
+  public clear(): void {
+    this.root = null;
+    this.steps = [];
+  }
+
+  public resetSteps(): void {
+    this.steps = [];
+  }
+
+  public insert(data: T, preserveSteps = false): void {
+    if (!preserveSteps) this.steps = [];
+    if (this.find(data)) {
+      this.recordStep(`Duplicate ${this.label(data)} ignored; Red-Black trees keep unique keys.`, this.root);
+      return;
+    }
     const newNode = new Node(data);
     this.root = this._bstInsert(this.root, newNode);
     this.recordStep(`Inserted ${this.label(data)} as RED`, this.root);
@@ -43,6 +57,16 @@ export class RedBlackTree<T> {
       `✅ Final tree after inserting ${this.label(data)}`,
       this.root
     );
+  }
+
+  private find(data: T): Node<T> | null {
+    let current = this.root;
+    while (current) {
+      const comparison = this.comparator(data, current.data);
+      if (comparison === 0) return current;
+      current = comparison < 0 ? current.left : current.right;
+    }
+    return null;
   }
 
   private _bstInsert(root: Node<T> | null, node: Node<T>): Node<T> {

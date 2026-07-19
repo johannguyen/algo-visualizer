@@ -445,6 +445,11 @@ const GraphVisualizer: React.FC = () => {
 
       <div className={styles.visualizer}>
         <svg ref={svgRef} className={styles.graphSvg} viewBox="0 0 800 400">
+          <defs>
+            <marker id="directed-arrow" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" className={styles.arrowHead} />
+            </marker>
+          </defs>
           {Object.keys(positions).length > 0 &&
             edgesToRender.map((edge) => {
               const sourceNode = positions[edge.source];
@@ -464,6 +469,7 @@ const GraphVisualizer: React.FC = () => {
                     x2={targetNode.x}
                     y2={targetNode.y}
                     className={`${styles.edgeLine} ${styles[edgeState]}`}
+                    markerEnd={graphInstance.isDirected ? "url(#directed-arrow)" : undefined}
                   />
                   {graphInstance.isWeighted && (
                     <text

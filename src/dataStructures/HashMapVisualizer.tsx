@@ -74,7 +74,7 @@ export default function HashMapVisualizer() {
         newLogs.push(`🔍 Looking up key "${trimmedKey}"...`);
       } else if (demoStep === 1) {
         const val = map.get(trimmedKey);
-        newLogs.push(val ? `✅ Found: "${val}"` : "❌ Key not found.");
+        newLogs.push(val !== undefined ? `✅ Found: "${val}"` : "❌ Key not found.");
         setDemoMode(null);
         setDemoStep(0);
       }
@@ -224,9 +224,9 @@ export default function HashMapVisualizer() {
       <section className={styles.info}>
         <h3>🧠 What Is a HashMap?</h3>
         <p>
-          A HashMap is a key-value store optimized for fast access. It uses a
-          hash function to compute an index into an array of buckets, from which
-          the desired value can be found.
+          This lesson uses JavaScript's built-in <code>Map</code> to demonstrate
+          key-value operations. Visit the Hash Table lesson to inspect hashing,
+          buckets, and collision chains directly.
         </p>
 
         <h3>📌 When to Use</h3>

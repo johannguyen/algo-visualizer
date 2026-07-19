@@ -8,7 +8,16 @@ export type SortStep = {
   explanation: string;
   kind?: "divide" | "merge" | "compare" | "copy" | "done" | "bucket";
   groups?: number[][];
+  pivot?: number;
+  partition?: [number, number];
+  heapSize?: number;
+  gap?: number;
+  bucketLabels?: string[];
 };
+
+function invalidInput(array: number[], explanation: string): SortStep[] {
+  return [{ array: array.slice(), comparing: [], explanation, kind: "done" }];
+}
 
 // BUBBLE SORT
 export function bubbleSort(arr: number[]): SortStep[] {
@@ -16,6 +25,7 @@ export function bubbleSort(arr: number[]): SortStep[] {
   const a = arr.slice();
   const n = a.length;
   for (let i = 0; i < n - 1; i++) {
+    let swapped = false;
     for (let j = 0; j < n - i - 1; j++) {
       const compareExp = `Compare a[${j}] = ${a[j]} and a[${j + 1}] = ${
         a[j + 1]
@@ -28,6 +38,7 @@ export function bubbleSort(arr: number[]): SortStep[] {
           sorted: Array.from({ length: i }, (_, idx) => n - 1 - idx),
         });
         [a[j], a[j + 1]] = [a[j + 1], a[j]];
+        swapped = true;
         steps.push({
           array: a.slice(),
           comparing: [j, j + 1],
@@ -54,6 +65,15 @@ export function bubbleSort(arr: number[]): SortStep[] {
         n - 1 - i
       }] as sorted, since it's in its correct place after this pass.`,
     });
+    if (!swapped) {
+      steps.push({
+        array: a.slice(),
+        comparing: [],
+        sorted: Array.from({ length: n }, (_, idx) => idx),
+        explanation: "No swaps occurred in this pass, so the array is already sorted.",
+      });
+      break;
+    }
   }
   steps.push({
     array: a.slice(),
@@ -218,8 +238,8 @@ export function mergeSort(arr: number[]): SortStep[] {
     });
 
     // Merge left and right
-    let left = a.slice(l, m + 1);
-    let right = a.slice(m + 1, r + 1);
+    const left = a.slice(l, m + 1);
+    const right = a.slice(m + 1, r + 1);
     let i = l,
       li = 0,
       ri = 0;
@@ -309,17 +329,22 @@ export function quickSort(arr: number[]): SortStep[] {
 
   function quickSortHelper(l: number, r: number) {
     if (l >= r) return;
-    let pivot = a[r],
+    const pivot = a[r];
+    let
       i = l;
     steps.push({
       array: a.slice(),
       comparing: [r],
+      pivot: r,
+      partition: [l, r],
       explanation: `Choose a[${r}] = ${pivot} as the pivot for this partition.`,
     });
     for (let j = l; j < r; j++) {
       steps.push({
         array: a.slice(),
         comparing: [j, r],
+        pivot: r,
+        partition: [l, r],
         explanation:
           `Compare a[${j}] = ${a[j]} with pivot a[${r}] = ${pivot}. ` +
           (a[j] < pivot
@@ -332,6 +357,8 @@ export function quickSort(arr: number[]): SortStep[] {
           array: a.slice(),
           swapping: [i, j],
           comparing: [i, j],
+          pivot: r,
+          partition: [l, r],
           explanation: `Swapped a[${i}] and a[${j}] to move smaller value to left of pivot.`,
         });
         i++;
@@ -342,6 +369,8 @@ export function quickSort(arr: number[]): SortStep[] {
       array: a.slice(),
       swapping: [i, r],
       comparing: [i, r],
+      pivot: i,
+      partition: [l, r],
       explanation: `Place the pivot a[${r}] into position ${i} so all left are smaller, all right are greater.`,
     });
     quickSortHelper(l, i - 1);
@@ -365,13 +394,14 @@ export function heapSort(arr: number[]): SortStep[] {
   const n = a.length;
 
   function heapify(size: number, i: number) {
-    let largest = i,
-      l = 2 * i + 1,
-      r = 2 * i + 2;
+    let largest = i;
+    const l = 2 * i + 1;
+    const r = 2 * i + 2;
     if (l < size) {
       steps.push({
         array: a.slice(),
         comparing: [i, l],
+        heapSize: size,
         explanation: `Compare a[${i}] = ${a[i]} with left child a[${l}] = ${a[l]}.`,
       });
       if (a[l] > a[largest]) largest = l;
@@ -380,6 +410,7 @@ export function heapSort(arr: number[]): SortStep[] {
       steps.push({
         array: a.slice(),
         comparing: [largest, r],
+        heapSize: size,
         explanation: `Compare a[${largest}] = ${a[largest]} with right child a[${r}] = ${a[r]}.`,
       });
       if (a[r] > a[largest]) largest = r;
@@ -389,6 +420,7 @@ export function heapSort(arr: number[]): SortStep[] {
         array: a.slice(),
         swapping: [i, largest],
         comparing: [i, largest],
+        heapSize: size,
         explanation: `Since a[${largest}] = ${a[largest]} is largest, swap with a[${i}] = ${a[i]}.`,
       });
       [a[i], a[largest]] = [a[largest], a[i]];
@@ -397,6 +429,7 @@ export function heapSort(arr: number[]): SortStep[] {
       steps.push({
         array: a.slice(),
         comparing: [i],
+        heapSize: size,
         explanation: `No swap needed; a[${i}] is largest among its children.`,
       });
     }
@@ -407,6 +440,7 @@ export function heapSort(arr: number[]): SortStep[] {
     steps.push({
       array: a.slice(),
       comparing: [i],
+      heapSize: n,
       explanation: `Heapify subtree rooted at a[${i}] = ${a[i]}.`,
     });
     heapify(n, i);
@@ -417,6 +451,7 @@ export function heapSort(arr: number[]): SortStep[] {
       array: a.slice(),
       swapping: [0, i],
       comparing: [0, i],
+      heapSize: i,
       sorted: Array.from({ length: n - i }, (_, k) => n - 1 - k),
       explanation: `Swap max element a[0] = ${a[0]} with a[${i}] = ${a[i]}, then heapify reduced heap.`,
     });
@@ -436,8 +471,10 @@ export function countingSort(arr: number[]): SortStep[] {
   const steps: SortStep[] = [];
   const a = arr.slice();
   if (a.length === 0) return steps;
+  if (!a.every(Number.isInteger)) return invalidInput(a, "Counting sort requires integer values.");
   const min = Math.min(...a),
     max = Math.max(...a);
+  if (max - min > 2_000) return invalidInput(a, "Counting sort is best for a small value range; this range is too large for the visualizer.");
   const count = Array(max - min + 1).fill(0);
 
   steps.push({
@@ -446,6 +483,7 @@ export function countingSort(arr: number[]): SortStep[] {
     explanation: `Initialize counting array from ${min} to ${max}`,
     kind: "bucket",
     buckets: count.map(() => []),
+    bucketLabels: count.map((_, index) => `${index + min} × 0`),
   });
 
   for (let i = 0; i < a.length; i++) {
@@ -456,6 +494,7 @@ export function countingSort(arr: number[]): SortStep[] {
       explanation: `Increment count for value ${a[i]}`,
       kind: "bucket",
       buckets: count.map((c, idx) => Array(c).fill(idx + min)),
+      bucketLabels: count.map((c, idx) => `${idx + min} × ${c}`),
     });
   }
   let idx = 0;
@@ -471,6 +510,7 @@ export function countingSort(arr: number[]): SortStep[] {
         buckets: count.map((c, j) =>
           j === i ? Array(c - 1).fill(j + min) : Array(c).fill(j + min)
         ),
+        bucketLabels: count.map((c, j) => `${j + min} × ${j === i ? c - 1 : c}`),
       });
       count[i]--;
       idx++;
@@ -491,6 +531,9 @@ export function radixSort(arr: number[]): SortStep[] {
   const steps: SortStep[] = [];
   let a = arr.slice();
   if (a.length === 0) return steps;
+  if (!a.every((value) => Number.isInteger(value) && value >= 0)) {
+    return invalidInput(a, "This LSD radix-sort visualizer requires non-negative integers.");
+  }
   const max = Math.max(...a);
   let exp = 1;
 
@@ -505,6 +548,7 @@ export function radixSort(arr: number[]): SortStep[] {
         explanation: `Place ${a[i]} into bucket ${digit} (digit at ${exp}'s place)`,
         kind: "bucket",
         buckets: buckets.map((b) => b.slice()),
+        bucketLabels: buckets.map((_, index) => `Digit ${index}`),
       });
     }
     a = ([] as number[]).concat(...buckets); // <<<<<< SAFE, typed
@@ -514,6 +558,7 @@ export function radixSort(arr: number[]): SortStep[] {
       explanation: `Rebuild array from buckets for exp=${exp}`,
       kind: "bucket",
       buckets: buckets.map((b) => b.slice()),
+      bucketLabels: buckets.map((_, index) => `Digit ${index}`),
     });
     exp *= 10;
   }
@@ -532,6 +577,9 @@ export function bucketSort(arr: number[]): SortStep[] {
   const steps: SortStep[] = [];
   const a = arr.slice();
   if (a.length === 0) return steps;
+  if (!a.every((value) => value >= 0 && value < 1)) {
+    return invalidInput(a, "Bucket sort in this visualizer requires numbers in the range [0, 1).");
+  }
   const n = a.length;
   const buckets: number[][] = Array.from({ length: n }, () => []);
 
@@ -549,7 +597,7 @@ export function bucketSort(arr: number[]): SortStep[] {
   let idx = 0;
   for (let b = 0; b < n; b++) {
     buckets[b].sort((x, y) => x - y);
-    for (let v of buckets[b]) {
+    for (const v of buckets[b]) {
       a[idx] = v;
       steps.push({
         array: a.slice(),
@@ -580,11 +628,12 @@ export function shellSort(arr: number[]): SortStep[] {
   const n = a.length;
   for (let gap = Math.floor(n / 2); gap > 0; gap = Math.floor(gap / 2)) {
     for (let i = gap; i < n; i++) {
-      let temp = a[i];
+      const temp = a[i];
       let j = i;
       steps.push({
         array: a.slice(),
         comparing: [i, j - gap],
+        gap,
         explanation: `Compare a[${j - gap}] = ${a[j - gap]} and a[${i}] = ${
           a[i]
         } (gap = ${gap})`,
@@ -595,6 +644,7 @@ export function shellSort(arr: number[]): SortStep[] {
           array: a.slice(),
           swapping: [j, j - gap],
           comparing: [j, j - gap],
+          gap,
           explanation: `Move a[${j - gap}] to position ${j} (gap = ${gap})`,
         });
         j -= gap;
@@ -603,6 +653,7 @@ export function shellSort(arr: number[]): SortStep[] {
       steps.push({
         array: a.slice(),
         comparing: [j],
+        gap,
         explanation: `Insert ${temp} at position ${j} (gap = ${gap})`,
       });
     }

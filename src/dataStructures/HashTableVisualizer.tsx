@@ -111,6 +111,7 @@ const HashTableVisualizer: React.FC = () => {
   );
   const [algorithm, setAlgorithm] = useState<AlgorithmKey>("insert");
   const [inputKey, setInputKey] = useState<string>("");
+  const [inputValue, setInputValue] = useState<string>("");
   const [steps, setSteps] = useState<HashTableStep[]>([]);
   const [stepIndex, setStepIndex] = useState<number>(0);
   const [log, setLog] = useState<string[]>([]);
@@ -121,6 +122,7 @@ const HashTableVisualizer: React.FC = () => {
     setStepIndex(0);
     setLog([]);
     setInputKey("");
+    setInputValue("");
   }, [datasetKey, dataset]);
 
   // Show hash explanation for the current step/key
@@ -154,7 +156,7 @@ const HashTableVisualizer: React.FC = () => {
     );
     let algoSteps: HashTableStep[] = [];
     if (algorithm === "insert") {
-      algoSteps = newTable.insert(inputKey);
+      algoSteps = newTable.insert(inputKey, inputValue.trim() || undefined);
       if (algoSteps[algoSteps.length - 1]?.message.match(/^Inserted/i)) {
         setTable(newTable);
       }
@@ -239,6 +241,14 @@ const HashTableVisualizer: React.FC = () => {
                 className={styles.input}
                 placeholder="Enter key"
               />
+              {algorithm === "insert" && (
+                <input
+                  value={inputValue}
+                  onChange={(e) => setInputValue(e.target.value)}
+                  className={styles.input}
+                  placeholder="Value (optional)"
+                />
+              )}
               <button className={styles.button} onClick={runAlgorithm}>
                 Run
               </button>
@@ -302,7 +312,7 @@ const HashTableVisualizer: React.FC = () => {
                     y={bucketHeight + j * 38 + 20}
                     className={styles.chainKey}
                   >
-                    {entry.key}
+                    {entry.value === undefined ? entry.key : `${entry.key}: ${entry.value}`}
                   </text>
                   {j < bucket.length - 1 && (
                     <line

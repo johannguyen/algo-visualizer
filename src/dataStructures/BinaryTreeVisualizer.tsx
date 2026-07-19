@@ -180,8 +180,8 @@ export default function BinaryTreeVisualizer() {
 
       <div className={styles.details}>
         <p>
-          <strong>📊 Time Complexity:</strong> Insert O(log n) (balanced),
-          Traversal O(n)
+          <strong>📊 Time Complexity:</strong> Level-order insert O(n),
+          traversal/search O(n)
         </p>
         <p>
           <strong>📦 Space Complexity:</strong> O(n)

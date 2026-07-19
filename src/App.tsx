@@ -15,6 +15,7 @@ import HeapVisualizer from "./dataStructures/HeapVisualizer";
 import GraphVisualizer from "./dataStructures/GraphVisualizer";
 import HashTableVisualizer from "./dataStructures/HashTableVisualizer";
 import SortingVisualizer from "./dataStructures/SortingVisualizer";
+import AlgorithmPlayground from "./components/AlgorithmPlayground";
 
 function App() {
   return (
@@ -38,17 +39,11 @@ function App() {
       <Route path="/graph" element={<GraphVisualizer />} />
       <Route path="/hash-table" element={<HashTableVisualizer />} />
       <Route path="/sorting" element={<SortingVisualizer />} />
-      <Route path="/searching" element={<div>Searching Algorithms</div>} />
-      <Route
-        path="/dynamic-programming"
-        element={<div>Dynamic Programming</div>}
-      />
-      <Route path="/backtracking" element={<div>Backtracking</div>} />
-      <Route path="/greedy" element={<div>Greedy Algorithms</div>} />
-      <Route
-        path="/divide-and-conquer"
-        element={<div>Divide and Conquer</div>}
-      />
+      <Route path="/searching" element={<AlgorithmPlayground lesson="searching" />} />
+      <Route path="/dynamic-programming" element={<AlgorithmPlayground lesson="dynamic" />} />
+      <Route path="/backtracking" element={<AlgorithmPlayground lesson="backtracking" />} />
+      <Route path="/greedy" element={<AlgorithmPlayground lesson="greedy" />} />
+      <Route path="/divide-and-conquer" element={<AlgorithmPlayground lesson="divide-and-conquer" />} />
     </Routes>
   );
 }

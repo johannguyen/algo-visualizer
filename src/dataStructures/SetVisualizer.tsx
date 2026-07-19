@@ -20,7 +20,7 @@ const setDatasets = {
     hashFunc: (v: string, size: number) => Math.abs(javaStringHash(v) % size),
     hashFuncString: `Java: hash = 31 * hash + c; bucket = |hash| % size`,
     hashFuncExplain: (v: string, size: number) => {
-      let steps = [];
+      const steps: string[] = [];
       let hash = 0;
       for (let i = 0; i < v.length; i++) {
         const prev = hash;
@@ -40,7 +40,7 @@ const setDatasets = {
     hashFunc: (v: string, size: number) => Math.abs(javaStringHash(v) % size),
     hashFuncString: `Java: hash = 31 * hash + c; bucket = |hash| % size`,
     hashFuncExplain: (v: string, size: number) => {
-      let steps = [];
+      const steps: string[] = [];
       let hash = 0;
       for (let i = 0; i < v.length; i++) {
         const prev = hash;
@@ -83,7 +83,6 @@ const SetVisualizer: React.FC = () => {
     setStepIndex(0);
     setLog([]);
     setInputValue("");
-    // eslint-disable-next-line
   }, [datasetKey, dataset]);
 
   function getHashExplain(step: CustomSetStep): string | null {
