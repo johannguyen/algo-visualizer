@@ -1,0 +1,18 @@
+name: Package container (manual)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t algo-visualizer:"$GITHUB_SHA" .
+      - run: docker save algo-visualizer:"$GITHUB_SHA" | gzip -c > container.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: algo-visualizer-container
+          path: container.tar.gz
+          if-no-files-found: error

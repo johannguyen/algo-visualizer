@@ -52,3 +52,7 @@ export default tseslint.config({
   },
 })
 ```
+
+## Docker and CI
+
+See [local development and releases](docs/local-development.md).

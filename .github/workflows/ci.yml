@@ -1,0 +1,17 @@
+name: Build and verify
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t algo-visualizer:ci .
+      - run: docker run -d --rm --name app -p 127.0.0.1:8080:80 algo-visualizer:ci
+      - run: sh scripts/smoke-container.sh
+      - if: failure()
+        run: docker logs app
